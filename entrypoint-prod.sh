@@ -1,10 +1,12 @@
 #!/bin/bash
 
-source .venv/bin/activate
+[ -f .venv/bin/activate ] && source .venv/bin/activate
 
-echo Waiting for DBs...
-if ! wait-for-it --service ${POSTGRES_HOST:-db-passport}:${POSTGRES_PORT:-5432}; then
-    exit
+# Only wait for a host when one is given explicitly (docker compose).
+# On Railway the database comes from DATABASE_URL, and migrate fails loudly if it is unreachable.
+if [ -n "$POSTGRES_HOST" ]; then
+    echo "Waiting for DB at $POSTGRES_HOST..."
+    wait-for-it --service "$POSTGRES_HOST:${POSTGRES_PORT:-5432}" || exit 1
 fi
 
 # Apply database migrations
@@ -22,4 +24,4 @@ python manage.py init_admin
 
 # Start server
 echo "Starting server.."
-gunicorn --bind :9000 --workers 3 flight_passport.wsgi
+gunicorn --bind 0.0.0.0:${PORT:-8000} --workers 3 flight_passport.wsgi
