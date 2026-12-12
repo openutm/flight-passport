@@ -24,4 +24,4 @@ python manage.py init_admin
 
 # Start server
 echo "Starting server.."
-gunicorn --bind 0.0.0.0:${PORT:-8000} --workers 3 flight_passport.wsgi
+gunicorn --bind "0.0.0.0:${PORT:-8000}" --workers 3 flight_passport.wsgi
