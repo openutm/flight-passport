@@ -5,6 +5,7 @@ from django.views.generic import View
 from .utils import sign_json
 # Create your views here.
 import json
+from urllib.parse import parse_qsl
 from django.http import JsonResponse
 
 from django.views.decorators.csrf import csrf_exempt
@@ -14,10 +15,21 @@ logger = logging.getLogger(__name__)
 @method_decorator(csrf_exempt, name="dispatch")
 class SignView(View):
     def post(self, request, *args, **kwargs):
+        content_type = request.content_type or ""
         try:
-            request_body = json.loads(request.body.decode("utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError, ValueError):
-            return JsonResponse({"error": "Invalid JSON body"}, status=400)
+            if "application/json" in content_type:
+                request_body = json.loads(request.body)
+            elif "application/x-www-form-urlencoded" in content_type:
+                request_body = dict(parse_qsl(request.body.decode("utf-8")))
+            else:
+                # Fall back to trying JSON first, then form-encoded
+                try:
+                    request_body = json.loads(request.body)
+                except (UnicodeDecodeError, json.JSONDecodeError, ValueError):
+                    request_body = dict(parse_qsl(request.body.decode("utf-8")))
+        except (UnicodeDecodeError, ValueError) as je:
+            logger.info(je)
+            return JsonResponse({"error": "Invalid request body"}, status=400)
 
         try:
             client_id = request_body.get("client_id")
