@@ -14,7 +14,10 @@ logger = logging.getLogger(__name__)
 @method_decorator(csrf_exempt, name="dispatch")
 class SignView(View):
     def post(self, request, *args, **kwargs):
-        request_body = json.loads(request.body.decode('utf-8'))
+        try:
+            request_body = json.loads(request.body.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError, ValueError):
+            return JsonResponse({"error": "Invalid JSON body"}, status=400)
         client_id = request_body.get("client_id")
         client_secret = request_body.get("client_secret")
         data_to_sign = request_body.get("raw_data")
