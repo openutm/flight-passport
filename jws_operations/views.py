@@ -18,9 +18,20 @@ class SignView(View):
             request_body = json.loads(request.body.decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError, ValueError):
             return JsonResponse({"error": "Invalid JSON body"}, status=400)
-        client_id = request_body.get("client_id")
-        client_secret = request_body.get("client_secret")
-        data_to_sign = request_body.get("raw_data")
+
+        try:
+            client_id = request_body.get("client_id")
+        except KeyError as ke:
+            response = JsonResponse({'message': 'A Client ID must be provided in the request body'}) 
+        try:
+            client_secret = request_body.get("client_secret")
+        except KeyError as ke:
+            response = JsonResponse({'message': 'A Client Secret must be provided in the request body'}) 
+        try:
+            data_to_sign =  request_body.get("raw_data")
+        except KeyError as ke:
+            response = JsonResponse({'error': 'client_id, client_secret and raw_data need to be provided'}) 
+            logging.error("Invalid data provided in the post request %s" % ke)
 
         if not client_id or not client_secret or data_to_sign is None:
             logger.error("Missing required fields in sign request")
@@ -29,7 +40,7 @@ class SignView(View):
                 status=400,
             )
         try: 
-            application = PassportApplication.objects.filter(client_id= client_id, client_secret = client_secret, client_class = 5).exists()
+            application = PassportApplication.objects.filter(client_id= client_id, client_secret = client_secret, client_class = 3).exists()
             assert application is not None
         except AssertionError as ae:
             response = JsonResponse({'error': 'client_id, client_secret and application type needs to be correctly configured on the server'}) 
