@@ -43,6 +43,7 @@ class PassportApplication(AbstractApplication):
         (0, _("Other")),
         (1, _("Login only")),
         (2, _("Client Credentials")),
+        (3, _("JSON Signing Client")),
     )
     client_class = models.IntegerField(choices=APPLICATION_CLASS_CHOICES, default=0)
     audience = models.ManyToManyField(PassportAPI, related_name="application_audience", blank=True)

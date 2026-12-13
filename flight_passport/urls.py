@@ -46,6 +46,7 @@ urlpatterns += [
         name="oidc-connect-discovery-info",
     ),
     path("o/", include("oauth2_provider.urls", namespace="oauth2_provider")),  # Default non-JWT views standard OAUTH lib.
+    path("signer/", include('jws_operations.urls', namespace='jws_operations')), # for JWT Based OAUTH
     path("oauth/", include("oauth2_provider_jwt.urls", namespace="oauth2_provider_jwt")),  # for JWT Based OAUTH
     path(
         "accounts/email/",
